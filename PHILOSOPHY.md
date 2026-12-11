@@ -182,11 +182,8 @@ Ship only the essentials first.
 # Features Explicitly Deferred
 
 These are intentionally out of scope for MVP:
-- role-based color schemes (planned as `/combos`)
-- gradients
 - gamut visualization
-- image extraction
-- gradient extraction
+- image-to-gradient extraction (sampling colors from an image is in scope — see Image Sampling below)
 - AI naming
 - accessibility dashboards
 - accounts/auth
@@ -241,6 +238,25 @@ source values to fit a house naming convention.
 Nearest-name lookup is still a lookup: it reports the closest established name
 in each collection and its perceptual distance, and it never invents a name.
 This is a lookup library, not a naming engine.
+
+---
+
+# Image Sampling Philosophy
+
+Most color lives in photos people already have, not in pickers. Sampling
+from an image should stay user-chosen:
+
+- the user picks the points; algorithms only assist (dominant-color
+  proportions, a zoom loupe) and never replace the choosing
+- a sampled color keeps a light provenance — the source image's name
+  travels with it into `/saved`
+- images stay in the browser; sampling is local, never uploaded
+- the nearest established name is reported, never invented
+
+Bicolor is a retrieval utility, not a journal. Palit's library storytelling
+(inspired by Noah Oh & Daeun Chung's Palit crit) informs the `/saved`
+by-date and by-hue views, but the archive serves the next build; it is not
+the product.
 
 ---
 

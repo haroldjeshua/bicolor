@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { GamutBadge } from "@/components/GamutBadge";
 import ExportDialog from "@/components/ExportDialog";
 import ImagePreviewDialog from "@/components/ImagePreviewDialog";
+import ImageSampler, { OPEN_IMAGE_PICKER_EVENT } from "@/components/ImageSampler";
 import { convert } from "@/lib/color";
 import { type ColorModel } from "@/lib/constants";
 import {
@@ -151,6 +152,44 @@ function PickerContent() {
 		syncLogoColor(color);
 	}, [color]);
 
+	// Single-key shortcuts, inactive while typing in a field.
+	useEffect(() => {
+		const onKeyDown = (e: KeyboardEvent) => {
+			if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+			const target = e.target as HTMLElement | null;
+			if (
+				target &&
+				(target.tagName === "INPUT" ||
+					target.tagName === "TEXTAREA" ||
+					target.tagName === "SELECT" ||
+					target.isContentEditable)
+			) {
+				return;
+			}
+
+			switch (e.key.toLowerCase()) {
+				case "i":
+					window.dispatchEvent(new Event(OPEN_IMAGE_PICKER_EVENT));
+					break;
+				case "e":
+					void eyedropper();
+					break;
+				case "c":
+					setCopyOpen(true);
+					break;
+				case "s":
+					setSaveOpen(true);
+					break;
+				case "r":
+					clear();
+					break;
+			}
+		};
+
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [eyedropper, clear]);
+
 	return (
 		<section className="min-h-[calc(100dvh-48px)] h-full w-full max-w-5xl m-auto flex flex-col p-4 pb-16 gap-6 overflow-auto justify-center items-center">
 			<HexAlphaColorPicker
@@ -171,6 +210,10 @@ function PickerContent() {
 				</div>
 
 				<GamutBadge value={color} />
+			</div>
+
+			<div className="w-full max-w-lg">
+				<ImageSampler onPick={setColor} />
 			</div>
 
 			<ModelGrid value={color} model="hex" />

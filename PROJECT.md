@@ -18,7 +18,7 @@ The guiding principle: **every page should have one job, and it should do it imm
 | Route | Job |
 |-------|-----|
 | `/` | Landing / entry — explain what bicolor does, navigate to tools |
-| `/picker` | Pick a color, see it in all color models at once, copy any |
+| `/picker` | Pick a color, see it in all color models at once, copy any; sample colors from an image you provide |
 | `/convert` | Two inputs, swappable, convert between any two color models |
 | `/contrast` | Check WCAG contrast between your foreground and background, with suggested fixes |
 | `/palette` | Generate a full palette from one color, export as CSS variables |
@@ -116,6 +116,37 @@ WCAG 2.2 evaluation for your foreground on a background. One job: answer
   ActionBar (`Swap` / `Copy ratio` / `Share`).
 - The `contrast.test.ts` suite covers 21:1 both ways, identical colors,
   threshold boundaries, suggestion validity, gamut and achromatic handling.
+
+---
+
+## Image Sampling (`/picker`)
+
+Adapted from the Palit crit talk (Noah Oh & Daeun Chung): most creatives
+find colors in their own photos, but almost no picker keeps where a color
+came from. Bicolor keeps the useful parts, in web form:
+
+- **Upload, drop, or paste** an image into `/picker` (`i` keybind too). The
+  image never leaves the browser — sampling is canvas-only, no backend.
+- **Click to sample** sets the current picker color (3×3 average, so a
+  photo's compression noise doesn't become the value). **Shift-click**
+  collects into a tray *without* switching the current color — the
+  multi-pick gesture. A zoom loupe magnifies the hovered neighborhood.
+- **Dominant strip** shows the image's own proportions (coverage %) as an
+  assist, not a generation: the user still chooses the points.
+  `src/lib/image-color.ts` is pure and tested.
+- Tray chips show the hex, the nearest established CSS name (reported,
+  never invented), copy, and remove. **Save all** writes each sample to
+  `/saved` labeled with the source image name — provenance, lightly kept.
+- **Keybinds:** `i` image · `e` eyedropper · `c` copy · `s` save · `r`
+  reset (inactive while typing). A global OS keybind is impossible on the
+  web and stays out of scope.
+- `/saved` gained Palit's two library views: **By date** (Today /
+  Yesterday / dated groups) and **By hue** (spectrum order, achromatic
+  last), via `src/lib/saved-view.ts`.
+
+Rejected from Palit, deliberately: the desktop widget/global hotkey, the
+journal/archive-as-identity framing (Bicolor is a retrieval utility, not a
+diary), generative palettes, and invented color names.
 
 ---
 
@@ -271,13 +302,17 @@ These are **explicitly out of scope** for v1. Documented here so they don't cree
 
 | Feature | Notes |
 |---|---|
-| `/combos` | Role-based schemes: 2 dominant colors + 1 accent, 60-30-10 preview on a mock UI, harmony presets (replaces `/harmony`) |
-| `/gradient` | oklch gradient generator with gamut warning |
 | `/bulk` | Multi-line converter |
 | `/gamut` | Gamut visualization, Display-P3 vs sRGB |
-| Image color extractor | Upload image → extract dominant colors |
-| Image gradient extractor | Upload image → generate CSS gradient |
+| Image → gradient | Send sampled/dominant colors from `/picker` into `/gradient` as stops |
+| Sampled set → palette | Save the `/picker` sample tray as one palette entry, or send it to `/palette` as a custom strip |
+| Sampled set → combos | Send sampled colors to `/combos` as dominants/accent candidates |
+| Saved provenance detail | Source image thumbnail + sample position on saved colors (today: source name label only) |
+| Reskin preview | Apply a saved/sampled set to a mock UI at scale to compare similar shades in context (crit feedback, Michael) |
 | Generative color naming | `/names` is a reference library; nearest-name lookup only, invented naming remains out of scope |
+
+Shipped since this table was written: `/gradient`, `/combos`, image color
+sampling in `/picker`, and `/saved` by-date/by-hue views.
 
 ---
 
@@ -305,6 +340,24 @@ Format toggle lives in `<ActionBar>` on `/palette`.
   "50": "oklch(0.97 0.01 260)",
   "500": "oklch(0.55 0.18 260)",
   "950": "oklch(0.15 0.04 260)"
+}
+```
+
+Figma tokens use the DTCG shape (`src/lib/tokens.ts`): hex `$value` for
+Figma/Tokens Studio, with the source oklch preserved under
+`extensions.bicolor`.
+
+```json
+{
+  "color": {
+    "brand": {
+      "500": {
+        "$value": "#6366f1",
+        "$type": "color",
+        "extensions": { "bicolor": { "oklch": "oklch(0.5335 0.2575 277.0)" } }
+      }
+    }
+  }
 }
 ```
 

@@ -36,7 +36,7 @@ Zero-overhead color tool for design engineers. oklch-first, CSS framework-agnost
 - URL: `?from={aModel}&value={aValue}&to={bModel}`
 
 ### Next
-- Phase 3: /palette page
-- Phase 4: / (landing page)
-- Phase 5: polish (responsiveness, gamut warnings, OG images)
+- Phases 0–9 shipped (incl. /gradient, /combos, Tokens/Figma export, /picker image sampling + keybinds, /saved by-date/by-hue views)
+- Backlog: /bulk converter · /gamut page · image→gradient · sampled set→palette/combos · saved provenance detail · reskin preview
+- /saved cloud sync (Supabase plan in PHASES.md) on hold — no auth in v1
 - /picker page: useRef for stable callbacks pattern

@@ -5,8 +5,11 @@ import Link from "next/link";
 import { TrashIcon } from "@phosphor-icons/react";
 import { generatePalette, type PaletteStep } from "@/lib/color";
 import { getItems, deleteItem, type SavedItem } from "@/lib/storage";
+import { groupItemsByDay, sortItemsByHue } from "@/lib/saved-view";
+import SegmentedControl from "@/components/names/SegmentedControl";
 
 type Tab = "all" | "color" | "palette" | "gradient";
+type ViewMode = "date" | "hue";
 
 const TABS: { value: Tab; label: string }[] = [
 	{ value: "all", label: "All" },
@@ -47,11 +50,19 @@ function ColorCard({
 						{item.label}
 					</p>
 					{item.value ? (
-						<p className="font-mono text-[10px] text-muted-foreground/50 truncate">
-							<span className="uppercase">{item.model ?? "hex"}</span>
-							{"  "}
-							{item.value}
-						</p>
+						<>
+							<p className="font-mono text-[10px] text-muted-foreground/50 truncate">
+								<span className="uppercase">{item.model ?? "hex"}</span>
+								{"  "}
+								{item.value}
+							</p>
+							<p className="font-mono text-[10px] text-muted-foreground/40">
+								{new Date(item.createdAt).toLocaleDateString(undefined, {
+									month: "short",
+									day: "numeric",
+								})}
+							</p>
+						</>
 					) : (
 						<p className="font-mono text-[10px] text-muted-foreground/50">
 							{new Date(item.createdAt).toLocaleDateString(undefined, {
@@ -170,8 +181,11 @@ function GradientCard({
 export default function SavedPage() {
 	const [items, setItems] = useState<SavedItem[]>(() => getItems());
 	const [tab, setTab] = useState<Tab>("all");
+	const [view, setView] = useState<ViewMode>("date");
 
 	const filtered = tab === "all" ? items : items.filter((i) => i.type === tab);
+	const dayGroups = useMemo(() => groupItemsByDay(filtered), [filtered]);
+	const hueItems = useMemo(() => sortItemsByHue(filtered), [filtered]);
 
 	const handleDelete = useCallback((id: string) => {
 		deleteItem(id);
@@ -209,7 +223,7 @@ export default function SavedPage() {
 				</p>
 				<p className="font-mono text-[10px] text-muted-foreground/30">
 					Stored in local storage &mdash; cleared when you wipe browser data.{" "}
-					Cloud sync &amp; organization WIP.
+					Cloud sync WIP.
 				</p>
 			</div>
 
@@ -228,6 +242,17 @@ export default function SavedPage() {
 						{t.label}
 					</button>
 				))}
+				<div className="ml-auto pb-1.5">
+					<SegmentedControl<ViewMode>
+						label="Saved view"
+						value={view}
+						onValueChange={setView}
+						options={[
+							{ value: "date", label: "By date" },
+							{ value: "hue", label: "By hue" },
+						]}
+					/>
+				</div>
 			</div>
 
 			{filtered.length === 0 ? (
@@ -258,9 +283,26 @@ export default function SavedPage() {
 						</Link>
 					</div>
 				</div>
+			) : view === "date" ? (
+				<div className="flex flex-col gap-8">
+					{dayGroups.map((group) => (
+						<section key={group.label} aria-label={`Saved ${group.label}`}>
+							<div className="mb-3 flex items-baseline gap-2">
+								<h2 className="font-mono text-xs text-foreground">{group.label}</h2>
+								<span className="font-mono text-[10px] text-muted-foreground/50 tabular-nums">
+									{group.items.length}
+								</span>
+								<span className="h-px flex-1 bg-border/50" aria-hidden="true" />
+							</div>
+							<div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+								{group.items.map(renderItem)}
+							</div>
+						</section>
+					))}
+				</div>
 			) : (
 				<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-					{filtered.map(renderItem)}
+					{hueItems.map(renderItem)}
 				</div>
 			)}
 		</section>

@@ -266,8 +266,12 @@ and nearest-name lookup.
 | 6 | /names (CSS + Tailwind v4 + XKCD reference) | ✅ Complete |
 | 6 | /names nearest-name lookup (CIEDE2000) | ✅ Complete |
 | 7 | /contrast (WCAG checker + Suggest Passing Color) | ✅ Complete |
-| Future | /saved (Auth + Database) | ⏳ On hold |
-| Future | `/combos` (2 dominant + 1 accent schemes; replaces `/harmony`) | ⏳ Not started |
+| 8 | Tokens — Figma (DTCG) export in Copy-color dialog + `/palette` Figma tab | ✅ Complete |
+| — | /gradient | ✅ Complete |
+| — | `/combos` (2 dominant + 1 accent schemes; replaces `/harmony`) | ✅ Complete |
+| 9 | /picker image sampling (click / shift-click) + keybinds | ✅ Complete |
+| 9 | /saved views: by date + by hue | ✅ Complete (local storage) |
+| Future | /saved cloud sync (Auth + Database) | ⏳ On hold |
 
 ---
 
@@ -302,6 +306,47 @@ Keep culori's math canonical. Do not conflate the three distinct WCAG
 criteria families. AAA suggestion returns null when unreachable for this
 background. Tests cover both 21:1 directions, 1:1 identity, threshold
 boundaries, suggestion validity, gamut, and achromatic foregrounds.
+```
+
+---
+
+## Phase 9 — /picker Image Sampling + /saved Views
+
+```
+Bicolor phase 9: add image color sampling to /picker and library views
+to /saved. Inspired by the Palit crit (Noah Oh & Daeun Chung): creators
+find colors in their own photos, but pickers rarely keep the source.
+Adapt to the web — no desktop widget, no global OS hotkey, no accounts.
+
+Data layer:
+  src/lib/image-color.ts
+    sampleAt(data, w, h, x, y, radius=1) — 3x3-averaged hex at a pixel
+    extractDominantColors(data, w, h, count) — quantized buckets with
+      coverage %; near-duplicates (CIEDE2000 < 8) merged
+  src/lib/saved-view.ts
+    groupItemsByDay(items, now) — Today / Yesterday / dated groups
+    sortItemsByHue(items) — spectrum order, achromatic last
+
+UX (/picker):
+- Upload via file dialog, drag-drop, or paste an image (guarded so text
+  paste into fields is untouched). Canvas-scaled to 512px; the image
+  never leaves the browser.
+- Click image = sample + set current color. Shift-click = add to tray
+  without switching. Zoom loupe shows the hovered neighborhood.
+- Dominant strip = proportional coverage bar + hex/% legend; clicking
+  one samples it. Tray chips: pick, copy, remove, nearest established
+  CSS name (reported, never invented). "Save all" writes samples to
+  /saved labeled with the source image name.
+- Keybinds (inactive while typing): i image · e eyedropper · c copy ·
+  s save · r reset.
+
+UX (/saved):
+- View toggle: By date (day groups with counts) | By hue (flat spectrum
+  order). Existing type tabs (All/Colors/Palettes/Gradients) compose
+  with both views.
+
+Keep culori canonical for color math; sampling/dominant logic is pure
+and unit-tested (image-color.test.ts, saved-view.test.ts).
 ```
 
 ---

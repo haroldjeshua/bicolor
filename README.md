@@ -2,7 +2,7 @@
 
 Zero-overhead color tool for design engineers.
 
-**Pick.** A color visually with an interactive picker. **Convert.** Between hex, rgb, hsl, oklch, oklab, lch with live preview. **Contrast.** Check WCAG ratios for your text on a background, with passing-color suggestions. **Palette.** Generate harmonious 11-step oklch scales from any seed color, exportable as CSS, Tailwind v4, or JSON. **Names.** Search established color naming systems by keyword or HEX.
+**Pick.** A color visually with an interactive picker — or sample colors from an image you drop in, collecting as many as you need. **Convert.** Between hex, rgb, hsl, oklch, oklab, lch with live preview. **Contrast.** Check WCAG ratios for your text on a background, with passing-color suggestions. **Palette.** Generate harmonious 11-step oklch scales from any seed color, exportable as CSS, Tailwind v4, JSON, or Figma tokens. **Names.** Search established color naming systems by keyword or HEX.
 
 All state is URL-shareable — every picker setting, conversion pair, palette seed, contrast pair, and names search is encoded in the URL. Share a color in one click.
 
@@ -22,14 +22,14 @@ All state is URL-shareable — every picker setting, conversion pair, palette se
 
 | Route | Purpose |
 |-------|---------|
-| `/picker` | Pick a color and inspect every model |
+| `/picker` | Pick a color and inspect every model; sample colors from an image |
 | `/convert` | Convert between color models with shareable state |
 | `/contrast` | Check WCAG contrast between your foreground and background |
-| `/palette` | Generate an 11-step OKLCH scale and export tokens |
+| `/palette` | Generate an 11-step OKLCH scale and export tokens (CSS / Tailwind v4 / JSON / Figma) |
 | `/gradient` | Build CSS gradients |
 | `/names` | Search CSS, Tailwind v4, and XKCD color names |
 | `/combos` | Build 2-dominant + 1-accent schemes with a 60-30-10 preview |
-| `/saved` | Locally saved colors and palettes |
+| `/saved` | Locally saved colors, palettes, and gradients — viewed by date or by hue |
 
 ## Color name collections
 
