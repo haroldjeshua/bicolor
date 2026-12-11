@@ -4,6 +4,7 @@ import { useCallback, useMemo } from "react";
 import { sileo } from "sileo";
 import { CopySimpleIcon } from "@phosphor-icons/react";
 import { convertAll } from "@/lib/color";
+import { formatFigmaTokens } from "@/lib/tokens";
 import {
 	Dialog,
 	DialogContent,
@@ -18,14 +19,13 @@ type FormatId = "plain" | "css" | "tailwind" | "figma";
 interface Format {
 	id: FormatId;
 	label: string;
-	disabled?: boolean;
 }
 
 const FORMATS: Format[] = [
 	{ id: "plain", label: "Plain Text" },
 	{ id: "css", label: "CSS" },
 	{ id: "tailwind", label: "Tailwind" },
-	{ id: "figma", label: "Figma Tokens", disabled: true },
+	{ id: "figma", label: "Figma Tokens" },
 ];
 
 function formatAsPlain(hex: string, values: Record<string, string | null>): string {
@@ -80,7 +80,7 @@ export default function ExportDialog({
 				case "plain": return formatAsPlain(color, values);
 				case "css": return formatAsCSS(color, values);
 				case "tailwind": return formatAsTailwind(color, values);
-				case "figma": return "// Coming soon";
+				case "figma": return formatFigmaTokens(color) ?? "\u2014";
 			}
 		},
 		[color, values],
@@ -120,7 +120,7 @@ export default function ExportDialog({
 				<Tabs defaultValue="plain">
 					<TabsList variant="line">
 						{FORMATS.map((f) => (
-							<TabsTrigger key={f.id} value={f.id} disabled={f.disabled}>
+							<TabsTrigger key={f.id} value={f.id}>
 								{f.label}
 							</TabsTrigger>
 						))}
@@ -131,22 +131,15 @@ export default function ExportDialog({
 								<pre className="bg-muted p-3 font-mono text-[10px] leading-relaxed overflow-x-auto whitespace-pre-wrap text-foreground">
 									{getFormatted(f.id)}
 								</pre>
-								{!f.disabled && (
-									<Button
-										variant="outline"
-										size="xs"
-										onClick={() => handleCopy(f.id)}
-										className="absolute top-2 right-2"
-									>
-										<CopySimpleIcon />
-										Copy
-									</Button>
-								)}
-								{f.disabled && (
-									<div className="mt-2 text-[10px] text-muted-foreground text-center italic">
-										Coming soon
-									</div>
-								)}
+								<Button
+									variant="outline"
+									size="xs"
+									onClick={() => handleCopy(f.id)}
+									className="absolute top-2 right-2"
+								>
+									<CopySimpleIcon />
+									Copy
+								</Button>
 							</div>
 						</TabsContent>
 					))}

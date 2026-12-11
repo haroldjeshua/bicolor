@@ -257,11 +257,6 @@ export default function Header() {
 						{(
 							[
 								["Login & Saved", "Auth, saved palettes, organize your library"],
-								[
-									"Combos",
-									"Two dominant colors plus one accent, with a 60-30-10 preview",
-								],
-								["Tokens", "Export design tokens for Tailwind, CSS, Figma"],
 							] as const
 						).map(([label, desc]) => (
 							<div

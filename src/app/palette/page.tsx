@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PalettePreviewDialog from "@/components/PalettePreviewDialog";
 import { generatePalette, convert, type PaletteAnchor, type PaletteStep } from "@/lib/color";
+import { TOKEN_STEPS, formatPaletteFigmaTokens } from "@/lib/tokens";
 import { type ColorModel, MODEL_LABELS } from "@/lib/constants";
 import { type PresetPalette } from "@/lib/presets";
 import PresetDrawer from "@/components/PresetDrawer";
@@ -36,8 +37,6 @@ import {
 const DEFAULT_SEED = "#1a2b3c";
 const DEFAULT_MODEL: ColorModel = "oklch";
 
-const TAILWIND_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
-
 function formatCSS(steps: PaletteStep[], model: ColorModel): string {
 	return `:root {\n${steps
 		.map((s) => {
@@ -51,7 +50,7 @@ function formatTailwind(steps: PaletteStep[], model: ColorModel): string {
 	return `@theme inline {\n${steps
 		.map((s, i) => {
 			const val = s[model as keyof PaletteStep] as string;
-			return `  --color-brand-${TAILWIND_STEPS[i]}: ${val};`;
+			return `  --color-brand-${TOKEN_STEPS[i]}: ${val};`;
 		})
 		.join("\n")}\n}`;
 }
@@ -220,6 +219,7 @@ function PalettePageContent() {
 		if (activeTab === "css") text = formatCSS(steps, displayModel);
 		else if (activeTab === "tailwind")
 			text = formatTailwind(steps, displayModel);
+		else if (activeTab === "figma") text = formatPaletteFigmaTokens(steps);
 		else text = formatJSON(steps);
 		try {
 			await navigator.clipboard.writeText(text);
@@ -516,6 +516,7 @@ function PalettePageContent() {
 							<TabsTrigger value="css">CSS</TabsTrigger>
 							<TabsTrigger value="tailwind">Tailwind</TabsTrigger>
 							<TabsTrigger value="json">JSON</TabsTrigger>
+							<TabsTrigger value="figma">Figma</TabsTrigger>
 						</TabsList>
 						<Button
 							variant="bare"
@@ -539,6 +540,11 @@ function PalettePageContent() {
 					<TabsContent value="json">
 						<pre className="p-3 rounded-sm bg-muted/30 border border-border overflow-x-auto text-muted-foreground font-mono text-xs max-h-96 overflow-y-auto">
 							{formatJSON(steps)}
+						</pre>
+					</TabsContent>
+					<TabsContent value="figma">
+						<pre className="p-3 rounded-sm bg-muted/30 border border-border overflow-x-auto text-muted-foreground font-mono text-xs max-h-96 overflow-y-auto">
+							{formatPaletteFigmaTokens(steps)}
 						</pre>
 					</TabsContent>
 				</Tabs>
